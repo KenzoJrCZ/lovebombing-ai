@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LoveBomb AI</title>
+<style>
+  :root { --bg:#0d0d12; --fg:#f2f2f2; --pink:#ff4f8b; --dim:#8a8a99; --card:#17171f; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg);
+         font:16px/1.5 ui-monospace, Menlo, Consolas, monospace;
+         display:flex; justify-content:center; padding:24px 16px; min-height:100vh; }
+  main { width:100%; max-width:560px; }
+  h1 { color:var(--pink); font-size:1.3rem; text-align:center; margin:0 0 4px; }
+  .sub { color:var(--dim); text-align:center; font-size:.85rem; margin-bottom:24px; }
+  #log p { margin:0 0 6px; white-space:pre-wrap; }
+  .msg { background:var(--card); border-left:3px solid var(--pink);
+         padding:10px 12px; border-radius:6px; margin:14px 0 6px !important; }
+  .meter { color:var(--dim); font-size:.85rem; }
+  .final { color:var(--pink); font-size:1.1rem; margin-top:18px !important; }
+  button { display:block; margin:20px auto 0; background:var(--pink); color:#fff;
+           border:0; border-radius:999px; padding:12px 24px; font:inherit; cursor:pointer; }
+  .cursor::after { content:"▌"; animation:blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity:0; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>💘 LOVEBOMB AI v0.1</h1>
+  <div class="sub">now with 300% more feelings</div>
+  <div id="log"></div>
+  <button id="go">Start</button>
+</main>
+<script>
+const params = new URLSearchParams(location.search);
+const NAME = (params.get("name") || "you").slice(0, 30);
+
+const COMPLIMENTS = [
+  "Your second photo? Museum quality. The Louvre called, they want it back.",
+  "You said you like hiking. I have never hiked. I am now a hiker.",
+  "Your prompt answer made me laugh so hard my roommate filed a noise complaint.",
+  "I've known you for 11 minutes and I'd already let you pick the restaurant.",
+  "Is it weird that I already know what our dog is named? (It's Waffles.)",
+  "My mom asked how my day was and I just showed her your profile.",
+  "I cancelled my other plans. I didn't have other plans. I cancelled them anyway.",
+  "I've drafted our joint Spotify playlist. It has 400 songs. They're all about you.",
+  "I told my barber about you. He's rooting for us.",
+  "I've started a Notion doc titled 'Our Future'. It has tabs."
+];
+const ESCALATIONS = [
+  "Should we get matching tattoos? Small ones. Like a full back piece.",
+  "I've put down a deposit on a lake house. Nothing serious. Just a lake house.",
+  "I wrote you a song. It's 9 minutes long. There's a key change.",
+  "I've already practiced my wedding speech in the mirror. My reflection cried.",
+  "I renamed my WiFi network after you. My neighbors are concerned."
+];
+
+const log = document.getElementById("log");
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(p => p[1]);
+
+async function type(text, cls = "", speed = 22) {
+  const p = document.createElement("p");
+  if (cls) p.className = cls;
+  p.classList.add("cursor");
+  log.appendChild(p);
+  for (const ch of text) { p.textContent += ch; await sleep(speed); }
+  p.classList.remove("cursor");
+  window.scrollTo(0, document.body.scrollHeight);
+}
+function waitNext(label) {
+  return new Promise(resolve => {
+    const b = document.createElement("button");
+    b.textContent = label;
+    log.appendChild(b);
+    window.scrollTo(0, document.body.scrollHeight);
+    b.addEventListener("click", () => { b.remove(); resolve(); }, { once: true });
+  });
+}
+const meter = n => `RED FLAG METER: ${"🚩".repeat(n)}${"▫️".repeat(10 - n)} ${n * 10}%`;
+
+async function run() {
+  const btn = document.getElementById("go");
+  btn.style.display = "none";
+  log.innerHTML = "";
+  await type(`Initializing feelings for ${NAME}...`);
+  for (const pct of [12, 47, 88, 100, 340]) { await type(`  Falling in love... ${pct}%`, "", 10); await sleep(250); }
+
+  const lines = shuffle(COMPLIMENTS).slice(0, 5).concat(shuffle(ESCALATIONS).slice(0, 3));
+  for (let i = 0; i < lines.length; i++) {
+    await waitNext(i === 0 ? "Next 💌" : "Next");
+    await type(`💌 ${lines[i]}`, "msg");
+    await type(meter(Math.min(i + 2, 10)), "meter", 5);
+  }
+  await waitNext("Next 😳");
+  await type("⚠️ CRITICAL ERROR: Red flag meter has exceeded safe limits.");
+  await type("⚙️ Engaging emergency chill protocol...");
+  await sleep(900);
+  await type(`Ok real talk ${NAME}: this was a bit. I'd just like to buy you a drink and see if we vibe 🍸`, "final", 30);
+  await type(meter(0), "meter", 5);
+  btn.textContent = "Run it again";
+  btn.style.display = "block";
+}
+document.getElementById("go").addEventListener("click", run);
+</script>
+</body>
+</html>
